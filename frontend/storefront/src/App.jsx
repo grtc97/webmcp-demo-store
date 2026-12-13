@@ -6,6 +6,7 @@ import { SiteHeader } from './components/SiteHeader'
 import { Toast } from './components/Toast'
 import { useApi } from './hooks/useApi'
 import { useRoute } from './hooks/useRoute'
+import { AeoPage } from './pages/AeoPage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ComponentLibraryPage } from './pages/ComponentLibraryPage'
@@ -161,6 +162,7 @@ export default function App() {
                 {route.page === 'checkout' && <CheckoutPage />}
                 {route.page === 'orders' && <OrdersPage placedOrderId={route.params.get('placed')} />}
                 {route.page === 'widgets' && <ComponentLibraryPage />}
+                {route.page === 'aeo' && <AeoPage />}
             </main>
 
             {!webMcpStatus.supported && (

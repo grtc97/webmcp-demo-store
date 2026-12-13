@@ -1,4 +1,4 @@
-// Tiny hash router: #/  #/product/3  #/cart  #/checkout  #/wishlist  #/orders  #/widgets
+// Tiny hash router: #/  #/product/3  #/cart  #/checkout  #/wishlist  #/orders  #/widgets  #/aeo
 export function readHashPath() {
     return location.hash.replace(/^#/, '') || '/'
 }

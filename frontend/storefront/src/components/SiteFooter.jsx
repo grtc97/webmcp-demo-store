@@ -14,6 +14,7 @@ export function SiteFooter({ webMcpStatus, toolNames, onReset }) {
             </div>
             <div className="footlinks">
                 <a href="#/widgets">Component library</a>
+                <a href="#/aeo">AEO score</a>
                 <button onClick={onReset}>Reset demo data</button>
                 <span
                     className={'pill ' + (webMcpStatus.supported ? 'good' : 'warn')}

@@ -36,6 +36,9 @@ jobs:
             - name: Run tests
               run: npm test
 
+            - name: Report search quality
+              run: npm run eval:search
+
             - name: Build the storefront and the MCP App
               run: npm run build
 

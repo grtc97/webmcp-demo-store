@@ -3,6 +3,7 @@
 // `storage` (localStorage in the browser, a Map on the MCP server). Every operation
 // reads the fresh document, changes it and writes it back, so several tabs stay consistent.
 import seedProducts from './products.json' with { type: 'json' }
+import { sortByRelevance } from './searchRanking.js'
 
 const STORAGE_KEY = 'shopchrem:v2'
 const MAX_CART_QUANTITY = 1000
@@ -51,6 +52,13 @@ function getProductImages(product) {
 
 function isBlank(value) {
     return value == null || value === ''
+}
+
+// Both bounds must hold for the same variant. A blank bound is ignored.
+function isWithinPriceRange(variant, minPrice, maxPrice) {
+    const isAboveMinimum = isBlank(minPrice) || variant.price >= Number(minPrice)
+    const isBelowMaximum = isBlank(maxPrice) || variant.price <= Number(maxPrice)
+    return isAboveMinimum && isBelowMaximum
 }
 
 function buildSearchText(product) {
@@ -202,10 +210,7 @@ export function createStore(storage) {
                 if (status && !product.variants.some((variant) => variant.status === status)) {
                     return false
                 }
-                if (!isBlank(min_price) && !product.variants.some((variant) => variant.price >= Number(min_price))) {
-                    return false
-                }
-                if (!isBlank(max_price) && !product.variants.some((variant) => variant.price <= Number(max_price))) {
+                if (!product.variants.some((variant) => isWithinPriceRange(variant, min_price, max_price))) {
                     return false
                 }
                 return true
@@ -217,6 +222,8 @@ export function createStore(storage) {
             products.sort((first, second) => second.price_from - first.price_from)
         } else if (sort === 'name') {
             products.sort((first, second) => first.name.localeCompare(second.name))
+        } else {
+            return sortByRelevance(products, queryTokens)
         }
         return products
     }

@@ -64,6 +64,13 @@ describe('store', () => {
             assert.deepEqual(names, ['Hardcover Ruled Notebook A5', 'Gel Pen Set 12 Colours', 'Wooden Pen and Pencil Holder'])
         })
 
+        it('needs one variant to satisfy both price bounds', () => {
+            const names = store.search({ min_price: 250, max_price: 300 }).map((product) => product.name)
+            assert.ok(names.includes('Hardcover Ruled Notebook A5'))
+            assert.ok(names.includes('Salted Roasted Almonds'))
+            assert.ok(!names.includes('Gel Pen Set 12 Colours'))
+        })
+
         it('returns nothing for a query that matches no product', () => {
             assert.deepEqual(store.search({ query: 'zzzz-no-such-thing' }), [])
         })

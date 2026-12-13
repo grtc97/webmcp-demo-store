@@ -13,6 +13,7 @@
         "dev:mcp": "npm run build:mcp && node --watch backend/mcp-server/index.js",
         "preview:mcp": "vite --config frontend/mcp-app/vite.config.js --host 127.0.0.1 --open /preview.html",
         "test": "node --test",
+        "eval:search": "node scripts/eval-search.mjs",
         "format": "prettier --write .",
         "format:check": "prettier --check ."
     },

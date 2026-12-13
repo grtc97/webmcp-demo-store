@@ -62,6 +62,8 @@ None. ShopChrem contains no model and calls no model API. It is the _tool provid
 
 ## Evaluation approach
 
+- A search evaluation set of 15 questions (`shared/evaluation/`) scores pass rate, first-place rate and mean reciprocal rank. Run it with `npm run eval:search`; CI prints the report. One case (a synonym, "earphones") is a known gap.
+- The **AEO score** page (footer link, or `#/aeo`) rates every product's description, specifications and FAQ from 0 to 100 and lists what is missing.
 - Unit tests (Node's built-in test runner) cover the shop rules, the tool catalog and the MCP actions, including the safety rules above.
 - The AEO pair of smartwatches is a built-in evaluation of search quality: the well-described product should be returned for specific questions, the vague one should not.
 - The docs include manual demo scripts to check agent behavior end to end.
@@ -74,6 +76,7 @@ Requires Node 22.12 or newer.
 npm install
 npm run dev          # website at http://localhost:5173
 npm test             # run the tests
+npm run eval:search  # search quality report
 npm run build        # build the website and the MCP App
 npm run start:mcp    # MCP server at http://127.0.0.1:3001/mcp (build first)
 npm run dev:mcp      # rebuild the MCP App and restart the server on change

@@ -129,7 +129,7 @@ export function inferCategory({ page, product, filters, results }) {
     if (page === 'product') {
         return product ? product.category : null
     }
-    if (page === 'widgets') {
+    if (page === 'widgets' || page === 'aeo') {
         return ''
     }
     if (page !== 'home') {
