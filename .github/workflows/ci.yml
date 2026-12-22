@@ -39,6 +39,9 @@ jobs:
             - name: Report search quality
               run: npm run eval:search
 
+            - name: Report discoverability
+              run: npm run eval:discoverability
+
             - name: Build the storefront and the MCP App
               run: npm run build
 
@@ -46,3 +49,24 @@ jobs:
               run: |
                   test -f dist/mcp-app/index.html
                   test "$(find dist/mcp-app -type f | wc -l)" -eq 1
+
+    audit:
+        name: Dependency audit
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Check out the code
+              uses: actions/checkout@v4
+
+            - name: Set up Node (version from .nvmrc)
+              uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+
+            # The server's own dependencies: any known problem, even a moderate one, fails the run.
+            - name: Audit dependencies the server runs on
+              run: npm audit --omit=dev --audit-level=moderate
+
+            # Everything, including build and test tools: only high or critical problems fail the run.
+            - name: Audit all dependencies
+              run: npm audit --audit-level=high

@@ -26,11 +26,16 @@ export function createWebTools(store, showInUI) {
         }
     }
 
+    const showProduct = (_, args) => ({ view: 'product', productId: args.product_id })
+
     const runners = {
         search_products: async (args) => {
             showInUI({ view: 'shop', filters: toSearchFilters(args) })
             return handlers.search_products(args)
         },
+        compare_products: thenShow('compare_products', (_, args) => ({ view: 'compare', productIds: args.product_ids })),
+        get_reviews: thenShow('get_reviews', showProduct),
+        add_review: thenShow('add_review', showProduct),
         get_product: thenShow('get_product', (_, args) => ({ view: 'product', productId: args.product_id })),
         check_availability: thenShow('check_availability', (variant) => ({ view: 'product', productId: variant.product_id })),
         add_to_wishlist: thenShow('add_to_wishlist', () => ({ view: 'wishlist' })),

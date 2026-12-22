@@ -1,0 +1,731 @@
+{
+  "mcp": [
+    {
+      "name": "search_products",
+      "title": "Search products",
+      "description": "Search the ShopChrem demo store catalog. Returns a page of short product summaries (default 10, max 50): id, name, category, lowest price (INR), stock status and each variant (id, label, price, status), plus total, offset, limit and has_more. Use get_product for specs, FAQ and the description, and check_availability for exact quantities. When has_more is true, call again with a larger offset to see the next page. The query matches name, category, description, specs, FAQ and variant labels or SKUs. All filters are optional.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Free text, e.g. \"wireless headphones\" or \"40 hour battery\"",
+            "type": "string"
+          },
+          "category": {
+            "description": "Category name, e.g. Tech & Gadgets",
+            "type": "string"
+          },
+          "status": {
+            "description": "Only products having a variant in this status",
+            "type": "string",
+            "enum": [
+              "in_stock",
+              "low_stock",
+              "out_of_stock"
+            ]
+          },
+          "min_price": {
+            "description": "Minimum price in INR",
+            "type": "number",
+            "minimum": 0
+          },
+          "max_price": {
+            "description": "Maximum price in INR",
+            "type": "number",
+            "minimum": 0
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "price_asc",
+              "price_desc",
+              "name",
+              "rating"
+            ]
+          },
+          "limit": {
+            "description": "Products per page (default 10, max 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "description": "How many matching products to skip, for paging (default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    },
+    {
+      "name": "get_product",
+      "title": "Get product",
+      "description": "Get one product from the ShopChrem demo store with all its variants, specs, FAQ and stock. Prices are in INR.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "product_id"
+        ]
+      }
+    },
+    {
+      "name": "compare_products",
+      "title": "Compare products",
+      "description": "Compare 2 to 4 products of the ShopChrem demo store side by side: price range (INR), stock status, rating, and every specification, with null where a product does not list one. It also names the cheapest product (only when one product is cheaper than all the others) and the best-rated product. Use search_products to find product ids first.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "product_ids": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Ids of 2 to 4 different products"
+          }
+        },
+        "required": [
+          "product_ids"
+        ]
+      }
+    },
+    {
+      "name": "check_availability",
+      "title": "Check availability",
+      "description": "Check live quantity, price (INR) and stock status of one variant in the ShopChrem demo store.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "variant_id"
+        ]
+      }
+    },
+    {
+      "name": "get_reviews",
+      "title": "Get reviews",
+      "description": "Read the customer reviews of one product: average rating, number of reviews, how many reviews gave each rating, and one page of reviews (default 5, max 20; newest first unless sorted). The sample reviews in this demo are fictional.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "description": "Reviews per page (default 5, max 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "offset": {
+            "description": "How many reviews to skip, for paging (default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "highest",
+              "lowest"
+            ]
+          }
+        },
+        "required": [
+          "product_id"
+        ]
+      }
+    },
+    {
+      "name": "add_review",
+      "title": "Add review",
+      "description": "Add a public review to a product of the demo store. Only call this when the user asks to write a review. Ask the user for the rating (1 to 5) and for what they want to say, and never invent either. Use a first name as the author, and never include an email address, a phone number or other personal details. Each author can review a product once.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Rating from 1 (poor) to 5 (excellent)"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "description": "What the user says about the product, 10 to 500 characters"
+          },
+          "title": {
+            "description": "Optional short headline",
+            "type": "string",
+            "maxLength": 80
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "First name only"
+          }
+        },
+        "required": [
+          "product_id",
+          "rating",
+          "text",
+          "author"
+        ]
+      }
+    },
+    {
+      "name": "get_cart",
+      "title": "Get cart",
+      "description": "Show the demo store cart with line items and total in INR.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "add_to_cart",
+      "title": "Add to cart",
+      "description": "Add units of an in-stock variant to the demo store cart. Prices are in INR.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "variant_id",
+          "quantity"
+        ]
+      }
+    },
+    {
+      "name": "set_cart_quantity",
+      "title": "Set cart quantity",
+      "description": "Set the total quantity of an item already in the demo store cart. Zero removes the item.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "New total quantity (0 removes the item)"
+          }
+        },
+        "required": [
+          "variant_id",
+          "quantity"
+        ]
+      }
+    },
+    {
+      "name": "remove_from_cart",
+      "title": "Remove from cart",
+      "description": "Remove a variant from the demo store cart.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "variant_id"
+        ]
+      }
+    },
+    {
+      "name": "get_wishlist",
+      "title": "Get wishlist",
+      "description": "List wishlist items of the demo store with current stock and price (INR).",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "add_to_wishlist",
+      "title": "Add to wishlist",
+      "description": "Save a variant to the demo store wishlist.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "variant_id"
+        ]
+      }
+    },
+    {
+      "name": "remove_from_wishlist",
+      "title": "Remove from wishlist",
+      "description": "Remove a variant from the demo store wishlist.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "variant_id"
+        ]
+      }
+    },
+    {
+      "name": "show_checkout",
+      "title": "Show checkout",
+      "description": "Show the checkout review for the demo store cart (items and total in INR) before ordering. Fails if the cart is empty. Does not place an order.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "place_order",
+      "title": "Place demo order",
+      "description": "Place the demo order for the current cart. Only call this after the user has reviewed the cart and total and explicitly confirmed. Ask the user for every missing customer field and never invent details. Set confirmed to true only on that explicit confirmation. No payment is taken, nothing is shipped and no email is sent. Send the same idempotency_key when retrying, so a retry returns the order already placed instead of failing.",
+      "readOnly": false,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "customer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Full name"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 7
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Street address"
+              },
+              "city": {
+                "type": "string",
+                "minLength": 1
+              },
+              "postal_code": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "phone",
+              "address",
+              "city",
+              "postal_code"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true; only after the user explicitly confirmed this order"
+          },
+          "idempotency_key": {
+            "description": "Optional. A unique id (8 to 64 letters, digits, - or _) to reuse when retrying this same order",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$"
+          }
+        },
+        "required": [
+          "customer",
+          "confirmed"
+        ]
+      }
+    },
+    {
+      "name": "get_orders",
+      "title": "Get orders",
+      "description": "List orders placed in the demo store, newest first, with totals in INR.",
+      "readOnly": true,
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "web": [
+    {
+      "name": "search_products",
+      "description": "Search the ShopChrem catalog. Returns a page of short product summaries (default 10, max 50): id, name, category, lowest price, stock status (in_stock, low_stock, out_of_stock) and each variant (id, label, price, status), plus total, offset, limit and has_more. Use get_product for specs and FAQ. When has_more is true, call again with a larger offset. All filters are optional.",
+      "readOnly": true,
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Free text, e.g. \"wireless headphones\""
+        },
+        "category": {
+          "type": "string",
+          "description": "One of: Tech & Gadgets, Apparel, Home & Living, Personal Care, Sports & Outdoors, Reading, Toys & Play, Pantry Foods, Office & Stationery"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "in_stock",
+            "low_stock",
+            "out_of_stock"
+          ],
+          "description": "Only products having a variant in this status"
+        },
+        "min_price": {
+          "type": "number"
+        },
+        "max_price": {
+          "type": "number"
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "relevance",
+            "price_asc",
+            "price_desc",
+            "name",
+            "rating"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Products per page (default 10, max 50)"
+        },
+        "offset": {
+          "type": "integer",
+          "description": "How many matching products to skip, for paging (default 0)"
+        }
+      },
+      "required": []
+    },
+    {
+      "name": "get_product",
+      "description": "Get one product with all its variants, specs and stock.",
+      "readOnly": true,
+      "properties": {
+        "product_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "product_id"
+      ]
+    },
+    {
+      "name": "compare_products",
+      "description": "Compare 2 to 4 products side by side: price range, stock status, rating and every specification (null where a product does not list one), plus the cheapest product (only when one is cheaper than all the others) and the best-rated product.",
+      "readOnly": true,
+      "properties": {
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 4,
+          "description": "Ids of 2 to 4 different products"
+        }
+      },
+      "required": [
+        "product_ids"
+      ]
+    },
+    {
+      "name": "get_reviews",
+      "description": "Read the reviews of one product: average rating, number of reviews, how many gave each rating, and one page of reviews (default 5, max 20). Sample reviews are fictional.",
+      "readOnly": true,
+      "properties": {
+        "product_id": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Reviews per page (default 5, max 20)"
+        },
+        "offset": {
+          "type": "integer",
+          "description": "How many reviews to skip, for paging (default 0)"
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "newest",
+            "highest",
+            "lowest"
+          ]
+        }
+      },
+      "required": [
+        "product_id"
+      ]
+    },
+    {
+      "name": "add_review",
+      "description": "Add a public review. Only when the user asks to write one: ask for the rating (1 to 5) and the text, never invent them, use a first name as author, and never include an email address or phone number.",
+      "readOnly": false,
+      "properties": {
+        "product_id": {
+          "type": "integer"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Rating from 1 (poor) to 5 (excellent)"
+        },
+        "text": {
+          "type": "string",
+          "description": "What the user says about the product, 10 to 500 characters"
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional short headline"
+        },
+        "author": {
+          "type": "string",
+          "description": "First name only"
+        }
+      },
+      "required": [
+        "product_id",
+        "rating",
+        "text",
+        "author"
+      ]
+    },
+    {
+      "name": "check_availability",
+      "description": "Check live quantity and stock status of one variant.",
+      "readOnly": true,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "variant_id"
+      ]
+    },
+    {
+      "name": "add_to_wishlist",
+      "description": "Save a variant to the wishlist.",
+      "readOnly": false,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "variant_id"
+      ]
+    },
+    {
+      "name": "remove_from_wishlist",
+      "description": "Remove a variant from the wishlist.",
+      "readOnly": false,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "variant_id"
+      ]
+    },
+    {
+      "name": "get_wishlist",
+      "description": "List wishlist items with current stock.",
+      "readOnly": true,
+      "properties": {},
+      "required": []
+    },
+    {
+      "name": "add_to_cart",
+      "description": "Add units of an in-stock variant to the cart.",
+      "readOnly": false,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "variant_id",
+        "quantity"
+      ]
+    },
+    {
+      "name": "set_cart_quantity",
+      "description": "Set the total quantity of an item already in the cart. Zero removes the item.",
+      "readOnly": false,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "New total quantity (0 removes the item)"
+        }
+      },
+      "required": [
+        "variant_id",
+        "quantity"
+      ]
+    },
+    {
+      "name": "get_cart",
+      "description": "Show the cart with totals.",
+      "readOnly": true,
+      "properties": {},
+      "required": []
+    },
+    {
+      "name": "remove_from_cart",
+      "description": "Remove a variant from the cart.",
+      "readOnly": false,
+      "properties": {
+        "variant_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "variant_id"
+      ]
+    },
+    {
+      "name": "place_order",
+      "description": "Place the order for the current cart. ASK THE USER for every field first; never invent customer details. Fails if a field is missing or stock changed. Send the same idempotency_key when retrying, so a retry returns the order already placed.",
+      "readOnly": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string",
+          "description": "Street address"
+        },
+        "city": {
+          "type": "string"
+        },
+        "postal_code": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "description": "Optional. A unique id (8 to 64 letters, digits, - or _) to reuse when retrying this same order"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "postal_code"
+      ]
+    },
+    {
+      "name": "get_orders",
+      "description": "List placed orders, newest first.",
+      "readOnly": true,
+      "properties": {},
+      "required": []
+    }
+  ]
+}

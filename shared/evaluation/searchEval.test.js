@@ -23,10 +23,10 @@ describe('search evaluation', () => {
         assert.deepEqual(failed, [])
     })
 
-    // Guards the ranking. The one known miss is "phone", where headphones and smartphone tie.
-    it('ranks an expected product first often enough', () => {
-        assert.ok(report.topRate >= 13 / 15, `first place rate fell to ${report.topRate}`)
-        assert.ok(report.meanReciprocalRank >= 0.89, `MRR fell to ${report.meanReciprocalRank}`)
+    // Guards matching and ranking. Both rates are 100% today; one slip still passes, two do not.
+    it('keeps an expected product in first place for nearly every case', () => {
+        assert.ok(report.topRate >= 14 / 15, `first place rate fell to ${report.topRate}`)
+        assert.ok(report.meanReciprocalRank >= 0.95, `MRR fell to ${report.meanReciprocalRank}`)
     })
 
     it('fails a case when a forbidden product comes back', () => {

@@ -1,0 +1,18 @@
+# Keep the image small and free of anything private. The Dockerfile copies only what it needs.
+node_modules
+dist
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+documentation.md
+documentation.pdf
+docs
+e2e
+test-results
+playwright-report
+eval-report*.json
+*.log
+**/*.test.js

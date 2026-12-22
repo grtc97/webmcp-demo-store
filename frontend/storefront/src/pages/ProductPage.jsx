@@ -4,6 +4,7 @@ import { Heart, ShieldCheck, Truck } from 'lucide-react'
 
 import { EmptyState } from '../components/EmptyState'
 import { ProductCard } from '../components/ProductCard'
+import { ReviewsSection } from '../components/ReviewsSection'
 import { StockBadge } from '../components/StockBadge'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
@@ -224,9 +225,15 @@ export function ProductPage({ id, run, setFilters }) {
             </div>
 
             <SpecsTable specs={product.specs} />
+            <ReviewsSection product={product} run={run} />
             {relatedProducts.length > 0 && (
                 <section>
                     <h2>More in {product.category}</h2>
+                    <p>
+                        <a href={'#/compare?ids=' + [product.id, ...relatedProducts.slice(0, 3).map((related) => related.id)].join(',')}>
+                            Compare with similar products
+                        </a>
+                    </p>
                     <CardGrid min={220}>
                         {relatedProducts.map((relatedProduct) => (
                             <ProductCard key={relatedProduct.id} product={relatedProduct} run={run} />

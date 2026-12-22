@@ -13,6 +13,13 @@ dist/
 .vite/
 *.tsbuildinfo
 
+# --- Evaluation reports (npm run eval:agent -- --out) ---
+eval-report*.json
+
+# --- Browser test output ---
+test-results/
+playwright-report/
+
 # --- Logs & caches ---
 logs/
 *.log

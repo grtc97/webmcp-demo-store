@@ -1,0 +1,282 @@
+[
+    {
+        "product_id": 1,
+        "author": "Meera",
+        "rating": 5,
+        "title": "Quiet on the train",
+        "text": "Noise cancelling works well on my commute and the battery lasts about a week.",
+        "created_at": "2026-09-14T09:12:00.000Z"
+    },
+    {
+        "product_id": 1,
+        "author": "Rohan",
+        "rating": 4,
+        "title": "Comfortable",
+        "text": "Good sound. The ear pads get a little warm after two hours.",
+        "created_at": "2026-10-02T18:40:00.000Z"
+    },
+    {
+        "product_id": 1,
+        "author": "Kavya",
+        "rating": 3,
+        "title": "Fine, a bit pricey",
+        "text": "Sound is good but the touch controls took a while to get used to.",
+        "created_at": "2026-10-20T11:05:00.000Z"
+    },
+    {
+        "product_id": 2,
+        "author": "Arjun",
+        "rating": 5,
+        "title": "Great camera",
+        "text": "Photos in low light are much better than my old phone, and it feels fast.",
+        "created_at": "2026-09-30T15:22:00.000Z"
+    },
+    {
+        "product_id": 2,
+        "author": "Priya",
+        "rating": 4,
+        "title": "Good all-rounder",
+        "text": "Battery easily lasts a day. The gold colour picks up fingerprints.",
+        "created_at": "2026-10-11T08:30:00.000Z"
+    },
+    {
+        "product_id": 4,
+        "author": "Imran",
+        "rating": 5,
+        "title": "Loud for its size",
+        "text": "Fits in a jacket pocket and fills a living room with sound.",
+        "created_at": "2026-08-25T19:10:00.000Z"
+    },
+    {
+        "product_id": 4,
+        "author": "Sneha",
+        "rating": 4,
+        "title": "Good for the balcony",
+        "text": "Survived a splash of rain. Bluetooth pairing was quick.",
+        "created_at": "2026-09-08T17:45:00.000Z"
+    },
+    {
+        "product_id": 4,
+        "author": "Dev",
+        "rating": 5,
+        "title": "Worth it",
+        "text": "Clear sound at low volume and the battery lasted all weekend.",
+        "created_at": "2026-10-15T12:00:00.000Z"
+    },
+    {
+        "product_id": 4,
+        "author": "Nisha",
+        "rating": 3,
+        "title": "Battery could be better",
+        "text": "Sounds nice, but it needs charging every second day with regular use.",
+        "created_at": "2026-11-03T20:15:00.000Z"
+    },
+    {
+        "product_id": 5,
+        "author": "Vikram",
+        "rating": 4,
+        "title": "Solid for work",
+        "text": "Fast start-up, a good keyboard and enough memory for my spreadsheets.",
+        "created_at": "2026-09-19T10:00:00.000Z"
+    },
+    {
+        "product_id": 5,
+        "author": "Ananya",
+        "rating": 3,
+        "title": "Fan gets loud",
+        "text": "Works well, but the fan is noisy when I run several programs at once.",
+        "created_at": "2026-10-27T14:30:00.000Z"
+    },
+    {
+        "product_id": 7,
+        "author": "Karan",
+        "rating": 5,
+        "title": "Soft cotton",
+        "text": "Soft from the first wash and it keeps its shape.",
+        "created_at": "2026-08-30T07:50:00.000Z"
+    },
+    {
+        "product_id": 7,
+        "author": "Meera",
+        "rating": 4,
+        "title": "Good basic tee",
+        "text": "True to size. I bought three more colours.",
+        "created_at": "2026-09-22T16:20:00.000Z"
+    },
+    {
+        "product_id": 7,
+        "author": "Rohan",
+        "rating": 2,
+        "title": "Shrank in the wash",
+        "text": "It came out a size smaller after one hot wash. Follow the care label.",
+        "created_at": "2026-10-09T13:10:00.000Z"
+    },
+    {
+        "product_id": 9,
+        "author": "Priya",
+        "rating": 5,
+        "title": "Light and cushioned",
+        "text": "I run five kilometres three times a week and my knees feel better.",
+        "created_at": "2026-09-05T06:40:00.000Z"
+    },
+    {
+        "product_id": 9,
+        "author": "Arjun",
+        "rating": 4,
+        "title": "Comfortable from day one",
+        "text": "No break-in time needed. The mesh is breathable.",
+        "created_at": "2026-10-01T09:55:00.000Z"
+    },
+    {
+        "product_id": 9,
+        "author": "Sneha",
+        "rating": 3,
+        "title": "Runs narrow",
+        "text": "Good shoe, but I needed half a size up for my wide feet.",
+        "created_at": "2026-10-23T18:05:00.000Z"
+    },
+    {
+        "product_id": 12,
+        "author": "Imran",
+        "rating": 5,
+        "title": "Boils fast",
+        "text": "A full kettle boils in about three minutes and it switches off by itself.",
+        "created_at": "2026-09-12T08:15:00.000Z"
+    },
+    {
+        "product_id": 12,
+        "author": "Kavya",
+        "rating": 4,
+        "title": "Sturdy",
+        "text": "Feels well made. The lid opens a little stiffly.",
+        "created_at": "2026-10-18T19:30:00.000Z"
+    },
+    {
+        "product_id": 14,
+        "author": "Dev",
+        "rating": 4,
+        "title": "Good desk light",
+        "text": "Three colour modes and the USB port is handy for my phone.",
+        "created_at": "2026-09-27T21:00:00.000Z"
+    },
+    {
+        "product_id": 14,
+        "author": "Nisha",
+        "rating": 5,
+        "title": "Easy on the eyes",
+        "text": "Warm mode is perfect for late reading and the dimmer is smooth.",
+        "created_at": "2026-10-14T22:10:00.000Z"
+    },
+    {
+        "product_id": 14,
+        "author": "Vikram",
+        "rating": 2,
+        "title": "Stopped dimming",
+        "text": "The dimmer stopped working after a month. Support replaced it quickly.",
+        "created_at": "2026-11-06T10:40:00.000Z"
+    },
+    {
+        "product_id": 24,
+        "author": "Ananya",
+        "rating": 5,
+        "title": "Fresh and crunchy",
+        "text": "Lightly salted, fresh, and the pouch reseals well.",
+        "created_at": "2026-09-16T12:25:00.000Z"
+    },
+    {
+        "product_id": 24,
+        "author": "Karan",
+        "rating": 4,
+        "title": "Good snack",
+        "text": "Tasty. I would like a little less salt.",
+        "created_at": "2026-10-29T17:00:00.000Z"
+    },
+    {
+        "product_id": 25,
+        "author": "Meera",
+        "rating": 5,
+        "title": "Lovely paper",
+        "text": "Pens do not bleed through and the pages lie flat.",
+        "created_at": "2026-09-03T10:30:00.000Z"
+    },
+    {
+        "product_id": 25,
+        "author": "Rohan",
+        "rating": 5,
+        "title": "Perfect for meetings",
+        "text": "The ribbon bookmark and the elastic band are very useful.",
+        "created_at": "2026-10-07T15:45:00.000Z"
+    },
+    {
+        "product_id": 25,
+        "author": "Priya",
+        "rating": 4,
+        "title": "Good value",
+        "text": "Sturdy cover. I wish it had a pocket at the back.",
+        "created_at": "2026-11-01T09:20:00.000Z"
+    },
+    {
+        "product_id": 26,
+        "author": "Arjun",
+        "rating": 4,
+        "title": "Smooth writing",
+        "text": "The colours are bright and the ink dries fast.",
+        "created_at": "2026-09-21T14:10:00.000Z"
+    },
+    {
+        "product_id": 26,
+        "author": "Sneha",
+        "rating": 5,
+        "title": "Great for notes",
+        "text": "Twelve useful colours for colour-coding my study notes.",
+        "created_at": "2026-10-12T16:35:00.000Z"
+    },
+    {
+        "product_id": 26,
+        "author": "Imran",
+        "rating": 3,
+        "title": "Smudges if rushed",
+        "text": "Nice pens, but the ink smudges if you touch it straight away.",
+        "created_at": "2026-11-04T11:50:00.000Z"
+    },
+    {
+        "product_id": 28,
+        "author": "Kavya",
+        "rating": 5,
+        "title": "Battery lasts over a week",
+        "text": "I charge it about once a week, and sleep tracking is accurate enough for me.",
+        "created_at": "2026-09-26T07:30:00.000Z"
+    },
+    {
+        "product_id": 28,
+        "author": "Dev",
+        "rating": 4,
+        "title": "GPS locks quickly",
+        "text": "Tracks my runs without my phone. The strap could be softer.",
+        "created_at": "2026-10-19T06:15:00.000Z"
+    },
+    {
+        "product_id": 28,
+        "author": "Nisha",
+        "rating": 4,
+        "title": "Works with my iPhone",
+        "text": "Pairs easily and notifications arrive without delay.",
+        "created_at": "2026-11-08T18:25:00.000Z"
+    },
+    {
+        "product_id": 29,
+        "author": "Vikram",
+        "rating": 3,
+        "title": "Does the basics",
+        "text": "Shows the time and counts steps, but I could not find out what else it tracks.",
+        "created_at": "2026-10-05T13:00:00.000Z"
+    },
+    {
+        "product_id": 29,
+        "author": "Ananya",
+        "rating": 2,
+        "title": "Not what the title promised",
+        "text": "The listing says it tracks everything, but there are no details, and it is not waterproof for swimming.",
+        "created_at": "2026-11-10T20:40:00.000Z"
+    }
+]

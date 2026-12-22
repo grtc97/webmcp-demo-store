@@ -3,7 +3,7 @@ import { Heart } from 'lucide-react'
 import { api } from '../services/api'
 import { navigate } from '../services/router'
 import { formatMoney } from '../utils/format'
-import { Badge, Card } from '../widgets'
+import { Badge, Card, Rating } from '../widgets'
 
 function pickDefaultVariant(product) {
     return product.variants.find((variant) => variant.quantity > 0) || product.variants[0]
@@ -73,6 +73,7 @@ export function ProductCard({ product, run }) {
             href={'#/product/' + product.id}
             eyebrow={product.category}
             title={product.name}
+            text={product.rating_count > 0 ? <Rating value={product.rating_average} count={product.rating_count} /> : undefined}
             price={(hasOptions ? 'From ' : '') + formatMoney(product.price_from)}
             badges={<StockNote status={product.status} />}
             corner={<WishlistHeart variant={variant} run={run} />}

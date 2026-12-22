@@ -1,20 +1,18 @@
-// HTTP entry point. One demo shop is shared by every client of this process.
+// Entry point: reads settings, builds the server and starts listening.
+// Each client session has its own shop unless MCP_DATA_FILE is set; see httpServer.js.
 import { readFileSync } from 'node:fs'
-import { createServer } from 'node:http'
-
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 
 import { createLogger } from '../../shared/logger.js'
-import { createActions } from './actions.js'
-import { createMcpServer } from './server.js'
+import { createStore } from '../../shared/store.js'
+import { createFileStorage } from './fileStorage.js'
+import { createHttpServer } from './httpServer.js'
+import { describeSettings, readSettings } from './settings.js'
 
-const HOST = process.env.MCP_HOST || '127.0.0.1'
-const PORT = Number(process.env.MCP_PORT) || 3001
-const INTERNAL_ERROR_RESPONSE = { jsonrpc: '2.0', error: { code: -32603, message: 'Internal server error' }, id: null }
+const STORE_HTML_URL = new URL('../../dist/mcp-app/index.html', import.meta.url)
 
 const logger = createLogger('MCP server')
-const actions = createActions()
-const STORE_HTML_URL = new URL('../../dist/mcp-app/index.html', import.meta.url)
+const settings = readSettings()
+settings.warnings.forEach((warning) => logger.warn(warning))
 
 // Built by `npm run build:mcp`; read once at startup.
 function readStoreHtml() {
@@ -26,51 +24,31 @@ function readStoreHtml() {
     }
 }
 
-const storeHtml = readStoreHtml()
-
-function sendJson(response, status, body, headers = {}) {
-    response.writeHead(status, { 'Content-Type': 'application/json', ...headers })
-    response.end(JSON.stringify(body))
+// With a data file, every client shares one shop that is saved after each change.
+function createSharedStore() {
+    return settings.dataFile ? createStore(createFileStorage(settings.dataFile)) : undefined
 }
 
-// Stateless Streamable HTTP: a new transport and server for every request.
-async function handleMcpRequest(request, response) {
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
-    const server = createMcpServer(actions, storeHtml)
-    response.on('close', () => {
-        transport.close()
-        server.close()
-    })
-
-    try {
-        await server.connect(transport)
-        await transport.handleRequest(request, response)
-    } catch (error) {
-        logger.error('Request failed', error)
-        if (!response.headersSent) {
-            sendJson(response, 500, INTERNAL_ERROR_RESPONSE)
-        }
-    }
-}
-
-const httpServer = createServer(async (request, response) => {
-    const { pathname } = new URL(request.url, 'http://localhost')
-
-    if (pathname === '/health' && request.method === 'GET') {
-        return sendJson(response, 200, { ok: true, name: 'shopchrem-demo' })
-    }
-    if (pathname !== '/mcp') {
-        return sendJson(response, 404, { error: 'Not found' })
-    }
-    if (request.headers.origin) {
-        return sendJson(response, 403, { error: 'Browser origins are not allowed' })
-    }
-    if (request.method !== 'POST') {
-        return sendJson(response, 405, { error: 'Stateless MCP accepts POST requests.' }, { Allow: 'POST' })
-    }
-
-    return handleMcpRequest(request, response)
+const { httpServer, close } = createHttpServer({
+    storeHtml: readStoreHtml(),
+    ttlMs: settings.sessionTtlMinutes * 60 * 1000,
+    maxSessions: settings.maxSessions,
+    rateLimitPerMinute: settings.rateLimitPerMinute,
+    accessToken: settings.accessToken,
+    metricsEnabled: settings.metricsEnabled,
+    sharedStore: createSharedStore(),
+    logger,
 })
 
-httpServer.listen(PORT, HOST, () => logger.info(`ShopChrem MCP server: http://${HOST}:${PORT}/mcp`))
-process.on('SIGINT', () => httpServer.close(() => process.exit(0)))
+httpServer.listen(settings.port, settings.host, () => {
+    logger.info(`ShopChrem MCP server: http://${settings.host}:${settings.port}/mcp`)
+    logger.info(describeSettings(settings))
+})
+
+async function shutDown() {
+    logger.info('Shutting down')
+    await close()
+    process.exit(0)
+}
+process.on('SIGINT', shutDown)
+process.on('SIGTERM', shutDown)

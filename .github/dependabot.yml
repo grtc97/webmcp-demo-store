@@ -1,0 +1,29 @@
+# Weekly pull requests for out-of-date dependencies and GitHub Actions.
+# Patch and minor updates are grouped so there are few pull requests; a major update comes alone.
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: 'deps'
+      groups:
+          # What the MCP server runs on: reviewed on their own, because the server's behaviour depends on them.
+          runtime:
+              dependency-type: production
+              update-types: [minor, patch]
+          # Build, test and tooling packages.
+          tooling:
+              dependency-type: development
+              update-types: [minor, patch]
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      commit-message:
+          prefix: 'ci'

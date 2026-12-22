@@ -3,10 +3,23 @@
 // `storage` (localStorage in the browser, a Map on the MCP server). Every operation
 // reads the fresh document, changes it and writes it back, so several tabs stay consistent.
 import seedProducts from './products.json' with { type: 'json' }
+import { MAX_COMPARE, MIN_COMPARE, buildComparison } from './productComparison.js'
+import {
+    DEFAULT_REVIEW_LIMIT,
+    MAX_REVIEWS_PER_PRODUCT,
+    MAX_REVIEW_LIMIT,
+    REVIEW_SORTS,
+    sortReviews,
+    summarizeRatings,
+    validateReviewInput,
+} from './reviews.js'
+import seedReviews from './reviews.json' with { type: 'json' }
 import { sortByRelevance } from './searchRanking.js'
+import { matchesAllTerms, parseQuery } from './searchMatching.js'
 
 const STORAGE_KEY = 'shopchrem:v2'
 const MAX_CART_QUANTITY = 1000
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{8,64}$/
 const REQUIRED_CUSTOMER_FIELDS = ['name', 'email', 'phone', 'address', 'city', 'postal_code']
 
 export const LOW_STOCK_AT = 5
@@ -61,6 +74,10 @@ function isWithinPriceRange(variant, minPrice, maxPrice) {
     return isAboveMinimum && isBelowMaximum
 }
 
+function isOfferedVariant(variant, status, minPrice, maxPrice) {
+    return (!status || variant.status === status) && isWithinPriceRange(variant, minPrice, maxPrice)
+}
+
 function buildSearchText(product) {
     const specsText = Object.entries(product.specs ?? {})
         .flat()
@@ -70,12 +87,19 @@ function buildSearchText(product) {
     return `${product.name} ${product.category} ${product.description} ${specsText} ${faqText} ${variantsText}`.toLowerCase()
 }
 
+// Sample reviews for the demo, each with an id. Fresh copies, so the seed is never edited.
+function createSeedReviews() {
+    return seedReviews.map((review, index) => ({ id: `REV-${String(index + 1).padStart(3, '0')}`, ...deepClone(review) }))
+}
+
 function createFreshState() {
     return {
         products: deepClone(seedProducts),
         wishlist: [], // variant ids
         cart: [], // { variant_id, quantity }
         orders: [],
+        order_keys: {}, // idempotency key -> order id
+        reviews: createSeedReviews(),
     }
 }
 
@@ -91,11 +115,16 @@ export function createStore(storage) {
         return () => listeners.delete(listener)
     }
 
+    // A shop saved by an older version may lack newer parts: give it empty ones, or sample reviews.
+    function withAllParts(state) {
+        return { ...state, order_keys: state.order_keys ?? {}, reviews: state.reviews ?? createSeedReviews() }
+    }
+
     function loadState() {
         try {
             const rawState = storage.getItem(STORAGE_KEY)
             if (rawState) {
-                return JSON.parse(rawState)
+                return withAllParts(JSON.parse(rawState))
             }
         } catch {
             // Corrupt or blocked storage: fall through to a fresh shop.
@@ -144,8 +173,13 @@ export function createStore(storage) {
         }
     }
 
+    function reviewsOf(state, productId) {
+        return state.reviews.filter((review) => review.product_id === productId)
+    }
+
     function toProductView(state, product) {
         const variants = product.variants.map((variant) => toVariantView(state, variant))
+        const ratings = summarizeRatings(reviewsOf(state, product.id))
         return {
             id: product.id,
             name: product.name,
@@ -159,6 +193,8 @@ export function createStore(storage) {
             price_from: Math.min(...variants.map((variant) => variant.price)),
             total_quantity: variants.reduce((sum, variant) => sum + variant.quantity, 0),
             status: getProductStatus(variants),
+            rating_average: ratings.average,
+            rating_count: ratings.count,
         }
     }
 
@@ -194,27 +230,24 @@ export function createStore(storage) {
 
     function search({ query = '', category = '', status = '', min_price, max_price, sort = 'relevance' } = {}) {
         const state = loadState()
-        const queryTokens = String(query).toLowerCase().split(/\s+/).filter(Boolean)
         const categoryFilter = String(category).toLowerCase()
 
-        const products = state.products
-            .map((product) => toProductView(state, product))
-            .filter((product) => {
-                const searchText = buildSearchText(product)
-                if (!queryTokens.every((token) => searchText.includes(token))) {
-                    return false
-                }
-                if (category && product.category.toLowerCase() !== categoryFilter) {
-                    return false
-                }
-                if (status && !product.variants.some((variant) => variant.status === status)) {
-                    return false
-                }
-                if (!product.variants.some((variant) => isWithinPriceRange(variant, min_price, max_price))) {
-                    return false
-                }
-                return true
-            })
+        const views = state.products.map((product) => toProductView(state, product))
+        const searchTexts = new Map(views.map((view) => [view.id, buildSearchText(view)]))
+        // Every word the shop uses: a word in it is spelled right, so it is not "corrected" as a typo.
+        const knownWords = new Set([...searchTexts.values()].flatMap((text) => text.split(/[^a-z0-9]+/)))
+        const queryTerms = parseQuery(query, { knownWords })
+
+        const products = views.filter((product) => {
+            if (!matchesAllTerms(searchTexts.get(product.id), queryTerms)) {
+                return false
+            }
+            if (category && product.category.toLowerCase() !== categoryFilter) {
+                return false
+            }
+            // One variant must meet the stock status and the price range together.
+            return product.variants.some((variant) => isOfferedVariant(variant, status, min_price, max_price))
+        })
 
         if (sort === 'price_asc') {
             products.sort((first, second) => first.price_from - second.price_from)
@@ -222,8 +255,12 @@ export function createStore(storage) {
             products.sort((first, second) => second.price_from - first.price_from)
         } else if (sort === 'name') {
             products.sort((first, second) => first.name.localeCompare(second.name))
+        } else if (sort === 'rating') {
+            products.sort(
+                (first, second) => (second.rating_average ?? 0) - (first.rating_average ?? 0) || second.rating_count - first.rating_count,
+            )
         } else {
-            return sortByRelevance(products, queryTokens)
+            return sortByRelevance(products, queryTerms)
         }
         return products
     }
@@ -370,8 +407,24 @@ export function createStore(storage) {
         }
     }
 
-    function placeOrder(customer = {}) {
+    // With an idempotency key, repeating a request returns the order it already created
+    // (marked replayed: true) instead of failing or ordering twice.
+    function findOrderByKey(state, idempotencyKey) {
+        const orderId = state.order_keys?.[idempotencyKey]
+        return orderId ? state.orders.find((order) => order.id === orderId) : undefined
+    }
+
+    function placeOrder(customer = {}, { idempotencyKey } = {}) {
         const state = loadState()
+        if (!isBlank(idempotencyKey)) {
+            if (!IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
+                throw new Error('idempotency_key must be 8 to 64 letters, digits, - or _')
+            }
+            const existingOrder = findOrderByKey(state, idempotencyKey)
+            if (existingOrder) {
+                return { ...existingOrder, replayed: true }
+            }
+        }
         validateCustomer(customer)
 
         const cart = toCartView(state)
@@ -396,9 +449,105 @@ export function createStore(storage) {
             customer: Object.fromEntries(REQUIRED_CUSTOMER_FIELDS.map((field) => [field, String(customer[field]).trim()])),
         }
         state.orders.push(order)
+        if (!isBlank(idempotencyKey)) {
+            state.order_keys = { ...state.order_keys, [idempotencyKey]: order.id }
+        }
         state.cart = []
         saveState(state)
         return order
+    }
+
+    // ---- Reviews and comparison ----
+
+    function toReviewView(review) {
+        const { id, author, rating, title, text, created_at } = review
+        return { id, author, rating, title: title || '', text, created_at, verified_purchase: Boolean(review.verified_purchase) }
+    }
+
+    function getReviews(productId, { limit, offset, sort } = {}) {
+        const state = loadState()
+        const id = toInteger(productId, 'product_id')
+        const product = state.products.find((candidate) => candidate.id === id)
+        if (!product) {
+            throw new Error(`Product ${id} not found`)
+        }
+        const pageLimit = isBlank(limit) ? DEFAULT_REVIEW_LIMIT : toInteger(limit, 'limit')
+        const pageOffset = isBlank(offset) ? 0 : toInteger(offset, 'offset')
+        if (pageLimit < 1 || pageLimit > MAX_REVIEW_LIMIT) {
+            throw new Error(`limit must be between 1 and ${MAX_REVIEW_LIMIT}`)
+        }
+        if (pageOffset < 0) {
+            throw new Error('offset must be 0 or more')
+        }
+        if (!isBlank(sort) && !REVIEW_SORTS.includes(sort)) {
+            throw new Error(`sort must be one of: ${REVIEW_SORTS.join(', ')}`)
+        }
+
+        const all = reviewsOf(state, id)
+        const ratings = summarizeRatings(all)
+        const reviews = sortReviews(all, sort || 'newest')
+            .slice(pageOffset, pageOffset + pageLimit)
+            .map(toReviewView)
+        return {
+            product_id: id,
+            product_name: product.name,
+            average: ratings.average,
+            count: ratings.count,
+            distribution: ratings.distribution,
+            reviews,
+            offset: pageOffset,
+            limit: pageLimit,
+            has_more: pageOffset + reviews.length < ratings.count,
+        }
+    }
+
+    function addReview(productId, input) {
+        const state = loadState()
+        const id = toInteger(productId, 'product_id')
+        const product = state.products.find((candidate) => candidate.id === id)
+        if (!product) {
+            throw new Error(`Product ${id} not found`)
+        }
+        const review = validateReviewInput(input)
+        const existing = reviewsOf(state, id)
+        if (existing.length >= MAX_REVIEWS_PER_PRODUCT) {
+            throw new Error(`This product already has ${MAX_REVIEWS_PER_PRODUCT} reviews`)
+        }
+        if (existing.some((other) => other.author.toLowerCase() === review.author.toLowerCase())) {
+            throw new Error(`${review.author} has already reviewed this product`)
+        }
+
+        const saved = {
+            id: `REV-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+            product_id: id,
+            ...review,
+            created_at: new Date().toISOString(),
+            // True when this shop has an order that contains the product.
+            verified_purchase: state.orders.some((order) => order.items.some((item) => item.product_id === id)),
+        }
+        state.reviews.push(saved)
+        saveState(state)
+        const ratings = summarizeRatings(reviewsOf(state, id))
+        return { ok: true, review: toReviewView(saved), rating_average: ratings.average, rating_count: ratings.count }
+    }
+
+    function compareProducts(productIds) {
+        const state = loadState()
+        const ids = (Array.isArray(productIds) ? productIds : []).map((value) => toInteger(value, 'product_id'))
+        if (ids.length < MIN_COMPARE || ids.length > MAX_COMPARE) {
+            throw new Error(`Compare between ${MIN_COMPARE} and ${MAX_COMPARE} products`)
+        }
+        if (new Set(ids).size !== ids.length) {
+            throw new Error('Each product can appear only once in a comparison')
+        }
+        const products = ids.map((id) => {
+            const product = state.products.find((candidate) => candidate.id === id)
+            if (!product) {
+                throw new Error(`Product ${id} not found`)
+            }
+            return toProductView(state, product)
+        })
+        return buildComparison(products)
     }
 
     function getOrders() {
@@ -417,6 +566,9 @@ export function createStore(storage) {
         searchPage,
         getProduct,
         getVariant,
+        getReviews,
+        addReview,
+        compareProducts,
         getWishlist,
         addToWishlist,
         removeFromWishlist,

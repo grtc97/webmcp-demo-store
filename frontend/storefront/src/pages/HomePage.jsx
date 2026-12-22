@@ -17,6 +17,7 @@ const SORT_OPTIONS = [
     { value: 'price_asc', label: 'Price: low to high' },
     { value: 'price_desc', label: 'Price: high to low' },
     { value: 'name', label: 'Name' },
+    { value: 'rating', label: 'Top rated' },
 ]
 
 const TILE_SCROLL_DELAY_MS = 50

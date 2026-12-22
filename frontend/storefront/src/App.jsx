@@ -8,6 +8,7 @@ import { useApi } from './hooks/useApi'
 import { useRoute } from './hooks/useRoute'
 import { AeoPage } from './pages/AeoPage'
 import { CartPage } from './pages/CartPage'
+import { ComparePage } from './pages/ComparePage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ComponentLibraryPage } from './pages/ComponentLibraryPage'
 import { HomePage } from './pages/HomePage'
@@ -29,6 +30,9 @@ const EMPTY_CART = { item_count: 0 }
 
 // Where a WebMCP tool asked the page to go.
 function pathForUIRequest(request) {
+    if (request.view === 'compare') {
+        return '/compare?ids=' + request.productIds.join(',')
+    }
     if (request.view === 'product') {
         return '/product/' + request.productId
     }
@@ -163,6 +167,7 @@ export default function App() {
                 {route.page === 'orders' && <OrdersPage placedOrderId={route.params.get('placed')} />}
                 {route.page === 'widgets' && <ComponentLibraryPage />}
                 {route.page === 'aeo' && <AeoPage />}
+                {route.page === 'compare' && <ComparePage ids={route.params.get('ids')} />}
             </main>
 
             {!webMcpStatus.supported && (

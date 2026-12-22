@@ -4,3 +4,4 @@ package-lock.json
 shared/products.json
 *.pdf
 docs/
+shared/tools/toolCatalog.snapshot.json

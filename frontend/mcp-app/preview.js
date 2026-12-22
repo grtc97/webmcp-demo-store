@@ -2,12 +2,15 @@
 import { createActions, toolResult } from '../../backend/mcp-server/actions.js'
 
 const HOST_INFO = { name: 'preview', version: '1.0.0' }
+// What each choice in the dropdown asks the "chat" to do: a tool and its arguments.
 const CHAT_REQUESTS = {
-    products: 'search_products',
-    cart: 'get_cart',
-    wishlist: 'get_wishlist',
-    checkout: 'show_checkout',
-    orders: 'get_orders',
+    products: { tool: 'search_products' },
+    cart: { tool: 'get_cart' },
+    wishlist: { tool: 'get_wishlist' },
+    checkout: { tool: 'show_checkout' },
+    orders: { tool: 'get_orders' },
+    compare: { tool: 'compare_products', args: { product_ids: [28, 29] } },
+    reviews: { tool: 'get_reviews', args: { product_id: 28 } },
 }
 
 const actions = createActions()
@@ -41,9 +44,9 @@ async function handleAppMessage({ source, data: message }) {
 window.addEventListener('message', handleAppMessage)
 
 chatSelect.addEventListener('change', () => {
-    const toolName = CHAT_REQUESTS[chatSelect.value]
-    if (toolName) {
-        showResult(toolName)
+    const request = CHAT_REQUESTS[chatSelect.value]
+    if (request) {
+        showResult(request.tool, request.args)
     }
     chatSelect.value = ''
 })

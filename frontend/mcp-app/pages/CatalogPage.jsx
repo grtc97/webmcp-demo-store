@@ -1,6 +1,6 @@
 import { EmptyState } from '@storefront/components/EmptyState'
 import { STOCK_STATUS_LABELS, STOCK_STATUS_TONES, formatMoney } from '@storefront/utils/format'
-import { Badge, Card, CardGrid, SectionHeader } from '@storefront/widgets'
+import { Badge, Card, CardGrid, Rating, SectionHeader } from '@storefront/widgets'
 
 import { FilterForm } from '../components/FilterForm'
 import { ToolButton } from '../components/ToolButton'
@@ -50,6 +50,11 @@ export function CatalogPage({ snapshot }) {
                             key={product.id}
                             image={product.image}
                             title={product.name}
+                            text={
+                                product.rating_count > 0 ? (
+                                    <Rating value={product.rating_average} count={product.rating_count} />
+                                ) : undefined
+                            }
                             eyebrow={product.category}
                             price={`From ${formatMoney(product.price_from)}`}
                             badges={<Badge tone={STOCK_STATUS_TONES[product.status]}>{STOCK_STATUS_LABELS[product.status]}</Badge>}

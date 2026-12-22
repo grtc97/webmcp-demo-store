@@ -1,7 +1,8 @@
-import { DataTable } from '@storefront/widgets'
+import { DataTable, Rating } from '@storefront/widgets'
 
 import { BuyBox } from '../components/BuyBox'
 import { Gallery } from '../components/Gallery'
+import { ToolButton } from '../components/ToolButton'
 
 const SPEC_COLUMNS = [
     { key: 'spec', header: 'Specification' },
@@ -22,7 +23,15 @@ export function ProductPage({ snapshot }) {
                 <span className="w-eyebrow">{product.category}</span>
                 <h2>{product.name}</h2>
                 <p>{product.description}</p>
+                <p>
+                    <Rating value={product.rating_average} count={product.rating_count} />
+                </p>
                 <BuyBox product={product} initialId={variant?.id} />
+                <div className="app-actions">
+                    <ToolButton tool="get_reviews" args={{ product_id: product.id }}>
+                        Reviews ({product.rating_count})
+                    </ToolButton>
+                </div>
             </div>
             <div>
                 <h3>Specifications</h3>

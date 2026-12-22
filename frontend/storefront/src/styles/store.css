@@ -945,3 +945,56 @@ main {
 .thumbs button.on {
     border-color: var(--brand);
 }
+
+.reviews {
+    margin-top: 32px;
+}
+.reviews-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    margin: 12px 0 16px;
+}
+.rating-breakdown {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    min-width: 220px;
+}
+.rating-breakdown label {
+    display: grid;
+    grid-template-columns: 52px 1fr 24px;
+    gap: 8px;
+    align-items: center;
+}
+.rating-breakdown progress {
+    width: 100%;
+    accent-color: var(--brand);
+}
+.review {
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+}
+.review p {
+    margin: 6px 0;
+}
+.review-form {
+    margin-top: 20px;
+}
+.review-form textarea {
+    font: inherit;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--btn-r);
+    background: var(--card);
+    color: var(--ink);
+}
+.compare th a {
+    color: inherit;
+}
+
+/* The sample command in the "WebMCP is not available" hint is one long word: let it wrap on a phone. */
+.hint code {
+    overflow-wrap: anywhere;
+}

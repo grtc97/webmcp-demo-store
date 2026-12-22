@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { EmptyState } from '../components/EmptyState'
 import { OrderSummary } from '../components/OrderSummary'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
 import { navigate } from '../services/router'
-import { formatMoney } from '../utils/format'
+import { createIdempotencyKey, formatMoney } from '../utils/format'
 
 const EMPTY_CART = { items: [], total: 0, item_count: 0 }
 
@@ -25,6 +25,8 @@ export function CheckoutPage() {
     const [form, setForm] = useState(BLANK_FORM)
     const [error, setError] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    // One key per order attempt: a double click or a retry returns the same order.
+    const attemptKey = useRef(createIdempotencyKey())
 
     if (cart.items.length === 0) {
         return (
@@ -42,9 +44,10 @@ export function CheckoutPage() {
         event.preventDefault()
         setIsSubmitting(true)
         try {
-            const order = await api.placeOrder(form)
+            const order = await api.placeOrder(form, { idempotencyKey: attemptKey.current })
             setError('')
             setForm(BLANK_FORM)
+            attemptKey.current = createIdempotencyKey()
             navigate('/orders?placed=' + order.id)
         } catch (submitError) {
             setError(submitError.message)

@@ -1,0 +1,32 @@
+# ShopChrem MCP server.   docker compose up --build
+# Settings come from the environment or from a .env file next to this one (copy .env.example).
+services:
+    mcp:
+        build: .
+        image: shopchrem-mcp
+        # Reachable from this machine only. To reach it from a chat client, put an HTTPS tunnel
+        # (for example ngrok) in front of port 3001 and set MCP_ACCESS_TOKEN below.
+        ports:
+            - '127.0.0.1:${MCP_PUBLISHED_PORT:-3001}:3001'
+        environment:
+            MCP_ACCESS_TOKEN: ${MCP_ACCESS_TOKEN:-}
+            MCP_DATA_FILE: ${MCP_DATA_FILE:-}
+            MCP_SESSION_TTL_MINUTES: ${MCP_SESSION_TTL_MINUTES:-30}
+            MCP_MAX_SESSIONS: ${MCP_MAX_SESSIONS:-100}
+            MCP_RATE_LIMIT_PER_MINUTE: ${MCP_RATE_LIMIT_PER_MINUTE:-120}
+            MCP_METRICS: ${MCP_METRICS:-on}
+        volumes:
+            # Used only when MCP_DATA_FILE is set, for example MCP_DATA_FILE=/data/shop.json
+            - shopchrem-data:/data
+        restart: unless-stopped
+        # The server only writes to /data, so everything else can be read-only and unprivileged.
+        read_only: true
+        tmpfs:
+            - /tmp
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+
+volumes:
+    shopchrem-data:

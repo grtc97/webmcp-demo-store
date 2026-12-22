@@ -2,6 +2,7 @@
 // without making further calls.
 import { createStore } from '../../shared/store.js'
 import { createToolHandlers } from '../../shared/tools/handlers.js'
+import { toAgentText } from './agentView.js'
 
 // In-memory storage: one demo shop per server process, nothing is persisted.
 export function createDemoStore() {
@@ -23,6 +24,12 @@ export function createActions(store = createDemoStore()) {
     async function createSnapshot(view, extra = {}) {
         const [cart, wishlist] = await Promise.all([handlers.get_cart(), handlers.get_wishlist()])
         return { view, categories: store.categories(), cart, wishlist, ...extra }
+    }
+
+    // The reviews of one product, with the product's name and picture for the MCP App.
+    async function createReviewsSnapshot(args, extra = {}) {
+        const [reviews, product] = await Promise.all([handlers.get_reviews(args), handlers.get_product({ product_id: args.product_id })])
+        return createSnapshot('reviews', { product: { id: product.id, name: product.name, image: product.image }, reviews, ...extra })
     }
 
     function createCartAction(handlerName) {
@@ -50,6 +57,20 @@ export function createActions(store = createDemoStore()) {
             return createSnapshot('product', { product: await handlers.get_product(args) })
         },
 
+        async compare_products(args) {
+            return createSnapshot('compare', { comparison: await handlers.compare_products(args) })
+        },
+
+        async get_reviews(args) {
+            return createReviewsSnapshot(args)
+        },
+
+        // Adding a review shows the product's reviews again, newest first, with the new one marked.
+        async add_review(args) {
+            const { review } = await handlers.add_review(args)
+            return createReviewsSnapshot({ product_id: args.product_id }, { added: review })
+        },
+
         async check_availability(args) {
             const variant = await handlers.check_availability(args)
             const product = await handlers.get_product({ product_id: variant.product_id })
@@ -73,11 +94,11 @@ export function createActions(store = createDemoStore()) {
             return createSnapshot('checkout')
         },
 
-        async place_order({ customer, confirmed } = {}) {
+        async place_order({ customer, confirmed, idempotency_key } = {}) {
             if (confirmed !== true) {
                 throw new Error('Review the cart and confirm this demo order first.')
             }
-            const order = await handlers.place_order(customer)
+            const order = await handlers.place_order({ ...customer, idempotency_key })
             return createSnapshot('confirmation', { order: withoutCustomer(order) })
         },
 
@@ -95,7 +116,8 @@ export async function toolResult(actions, name, args = {}) {
             throw new Error(`Unknown tool: ${name}`)
         }
         const data = await actions[name](args)
-        return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data }
+        // The model reads the short text; the MCP App draws from the full structuredContent.
+        return { content: [{ type: 'text', text: toAgentText(data) }], structuredContent: data }
     } catch (error) {
         return { isError: true, content: [{ type: 'text', text: error?.message ?? String(error) }] }
     }
