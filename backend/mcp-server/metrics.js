@@ -16,6 +16,11 @@ function formatLabels(labels) {
     return parts.length ? `{${parts.join(',')}}` : ''
 }
 
+// Times are shown to a fixed number of decimals, so floating-point noise such as 0.0003437049999999999 never reaches the output.
+function roundTo(value, decimals) {
+    return Number(value.toFixed(decimals))
+}
+
 function createToolStats() {
     return { ok: 0, error: 0, bytes: 0, seconds: 0, buckets: LATENCY_BUCKETS_SECONDS.map(() => 0) }
 }
@@ -73,8 +78,8 @@ export function createMetrics({ now = Date.now } = {}) {
             tools[name] = {
                 calls,
                 errors: stats.error,
-                total_seconds: stats.seconds,
-                mean_ms: calls ? (stats.seconds / calls) * 1000 : 0,
+                total_seconds: roundTo(stats.seconds, 6),
+                mean_ms: calls ? roundTo((stats.seconds / calls) * 1000, 3) : 0,
                 result_bytes: stats.bytes,
             }
         }
@@ -143,7 +148,7 @@ export function createMetrics({ now = Date.now } = {}) {
             })
             const calls = stats.ok + stats.error
             lines.push(`shopchrem_tool_duration_seconds_bucket${formatLabels({ tool, le: '+Inf' })} ${calls}`)
-            lines.push(`shopchrem_tool_duration_seconds_sum${formatLabels({ tool })} ${stats.seconds}`)
+            lines.push(`shopchrem_tool_duration_seconds_sum${formatLabels({ tool })} ${roundTo(stats.seconds, 6)}`)
             lines.push(`shopchrem_tool_duration_seconds_count${formatLabels({ tool })} ${calls}`)
         }
         return lines.join('\n') + '\n'

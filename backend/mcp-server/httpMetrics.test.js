@@ -10,7 +10,7 @@ const QUIET_LOGGER = { info() {}, warn() {}, error() {} }
 const CUSTOMER = {
     name: 'Asha Rao',
     email: 'asha@example.com',
-    phone: '9999999999',
+    phone: '9876501234',
     address: '1 Test Street',
     city: 'Pune',
     postal_code: '411001',
@@ -144,7 +144,7 @@ describe('/metrics', () => {
             })
             const everything =
                 (await (await fetch(`${url}/metrics`)).text()) + JSON.stringify(await (await fetch(`${url}/metrics?format=json`)).json())
-            for (const secret of ['asha@example.com', '9999999999', '1 Test Street', 'Asha Rao', 'Mail me']) {
+            for (const secret of ['asha@example.com', '9876501234', '1 Test Street', 'Asha Rao', 'Mail me']) {
                 assert.ok(!everything.includes(secret), `metrics contain ${secret}`)
             }
             assert.equal(seriesValue(everything, 'shopchrem_tool_calls_total{tool="place_order",outcome="ok"}'), 1)

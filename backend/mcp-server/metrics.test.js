@@ -105,3 +105,19 @@ describe('metrics', () => {
         assert.ok(!everything.includes('asha@example.com'))
     })
 })
+
+describe('metrics rounding', () => {
+    it('shows times to a fixed number of decimals, without floating-point noise', () => {
+        const metrics = createMetrics()
+        for (const milliseconds of [0.1, 0.2, 0.0437049999999999, 0.1]) {
+            metrics.recordToolCall({ name: 'place_order', isError: false, milliseconds, bytes: 1 })
+        }
+        const text = metrics.renderPrometheus()
+        const sum = text.match(/shopchrem_tool_duration_seconds_sum\{tool="place_order"\} (\S+)/)[1]
+        assert.ok(sum.replace(/^0\./, '').length <= 6, `too many decimals: ${sum}`)
+        assert.ok(!/(\d)\1{6,}/.test(text.replace(/^# .*$/gm, '')), 'a long run of the same digit points to floating-point noise')
+        const tool = metrics.snapshot().tools.place_order
+        assert.ok(String(tool.total_seconds).length <= 8)
+        assert.ok(String(tool.mean_ms).split('.')[1]?.length <= 3)
+    })
+})
